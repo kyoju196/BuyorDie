@@ -141,7 +141,7 @@ const Q=[
  {id:'money',t:'사고 나서도 비상금과 고정비는 괜찮나요?',k:'지갑 사정',o:[['여유 있어요',15],['조금 빠듯해요',5],['할부나 빚이 필요해요',0]],bad:'지금 사면 지갑이 빠듯해요',good:'사도 재정에 무리가 없어요'},
  {id:'room',t:'둘 자리와 쓸 시간이 있나요?',k:'공간·시간',o:[['네',10],['애매해요',4],['아니요',0]],bad:'둘 곳이나 쓸 시간이 마땅치 않아요',good:'둘 곳과 쓸 시간이 있어요'}
 ];
-const KEY='salkka.v1',$=id=>document.getElementById(id);
+const KEY='BuyorDie.v1',$=id=>document.getElementById(id);
 const won=n=>Math.round(n).toLocaleString('ko-KR');
 const digits=s=>Number(String(s).replace(/[^\d]/g,''))||0;
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
