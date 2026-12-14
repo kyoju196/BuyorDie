@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>살까 말까</title>
+<meta name="claude:search" content="살까 말까 고민될 때 질문 여섯 개에 답하고 가격과 사용 빈도를 넣으면 0~100점 점수와 '사세요 / 30일 기다려요 / 사지 마세요' 판정을 보여주는 구매 결정 도우미. 1회 사용당 가격, 몇 시간 일한 값인지, 점수를 깎는 이유를 막대로 정리하고 고민 목록과 30일 대기 목록에 저장할 수 있다. 흰 바탕에 검은 굵은 숫자와 빨간 강조색의 스위스 시간표 같은 디자인.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#9b9b9b);--soft:light-dark(#f1f1f1,#1c1c1c);--line:light-dark(#d9d9d9,#333);--red:light-dark(#e4002b,#ff4060)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.num,h1{font-family:Archivo,Pretendard,sans-serif;font-stretch:112%;font-weight:800}
+header{border-top:10px solid var(--ink);padding-bottom:0}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;border-bottom:3px solid var(--ink);padding-bottom:16px}
+h1{font-size:clamp(36px,6vw,52px);line-height:1.05;margin:0;letter-spacing:-.02em}
+header p{margin:0;color:var(--grey);max-width:34em}
+main .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}#verdict{order:-1}}
+h2{font-size:20px;line-height:1.2;margin:0 0 14px}
+label,.qt{display:block;font-weight:600;margin-bottom:8px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 16px;margin-bottom:28px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--ink);border-radius:0;background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible,.opt input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+.hint{font-size:13px;color:var(--grey);margin-top:6px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:18px 0}
+legend{float:left;width:100%;font-weight:600;margin-bottom:10px;padding:0}
+.opts{clear:both;display:flex;flex-wrap:wrap;gap:8px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:2px solid var(--line);cursor:pointer;font-size:15px}
+.opt input:checked+span{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+#verdict{position:sticky;top:16px;border-top:3px solid var(--ink);padding-top:16px}
+@media(max-width:900px){#verdict{position:static}}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;align-items:end}
+#sc{font-size:clamp(88px,14vw,168px);line-height:.85;color:var(--red);letter-spacing:-.04em}
+#vw{font-size:clamp(30px,4.4vw,46px);line-height:1.05;font-weight:800;margin:0}
+#vs{color:var(--grey);margin:6px 0 0;font-size:15px}
+.scale{position:relative;margin:28px 0 8px;height:14px;display:grid;grid-template-columns:45fr 25fr 30fr;gap:3px}
+.scale i{background:var(--soft);border:1px solid var(--line)}
+.scale b{position:absolute;top:-10px;width:4px;height:34px;background:var(--red);transform:translateX(-2px);transition:left .3s}
+.scale-l{display:grid;grid-template-columns:45fr 25fr 30fr;font-size:13px;color:var(--grey);gap:3px}
+.scale-l span:last-child{text-align:end}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);margin:22px 0}
+.facts div{padding:12px 0}.facts div+div{border-left:1px solid var(--line);padding-left:16px}
+.facts strong{display:block;font-size:clamp(22px,3vw,30px);line-height:1.1}
+.facts small{font-size:13px;color:var(--grey)}
+.bars{display:grid;gap:10px;margin-bottom:20px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:14px}
+.bar u{display:block;height:10px;background:var(--soft);text-decoration:none}
+.bar u i{display:block;height:100%;background:var(--ink)}
+.bar.weak u i{background:var(--red)}
+.bar em{font-style:normal;text-align:end;font-variant-numeric:tabular-nums;color:var(--grey)}
+#why{margin:0 0 20px;padding:0;list-style:none}
+#why li{padding:8px 0 8px 18px;border-top:1px solid var(--line);position:relative;font-size:15px}
+#why li::before{content:"";position:absolute;left:0;top:17px;width:8px;height:8px;background:var(--red)}
+#why li.ok::before{background:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+button{font:inherit;font-weight:700;min-height:48px;padding:10px 18px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;border-radius:0}
+button.ghost{background:transparent;color:var(--ink)}
+.list{background:var(--soft);border-top:3px solid var(--ink)}
+.list .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+.list .head p{margin:0;color:var(--grey);font-size:13px}
+#items{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+#items li{background:var(--bg);padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;border-top:3px solid var(--ink)}
+#items li.wait{border-top-color:var(--red)}
+#items .n{font-size:40px;line-height:1;grid-row:span 3}
+#items h3{margin:0;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+#items p{margin:0;font-size:14px;color:var(--grey)}
+#items .d{color:var(--red);font-weight:700}
+#items .a{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}
+#items .a button{min-height:44px;padding:6px 12px;font-size:14px}
+.empty{color:var(--grey)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;display:none;gap:12px;align-items:center;max-width:calc(100% - 32px)}
+#toast.on{display:flex}
+#toast button{background:var(--red);border-color:var(--red);color:#fff;min-height:40px}
+@media(prefers-reduced-motion:reduce){.scale b{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>살까 말까</h1>
+  <p>질문 여섯 개에 답하면 점수와 판정이 바로 나옵니다. 애매하면 30일 대기 목록에 넣어 두세요.</p>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section id="form" aria-label="고민하는 물건">
+    <h2>무엇을 고민하나요?</h2>
+    <div class="row">
+      <div style="grid-column:1/-1"><label for="name">물건 이름</label><input id="name" autocomplete="off"></div>
+      <div><label for="price">가격 (원)</label><input id="price" inputmode="numeric" autocomplete="off"></div>
+      <div><label for="freq">얼마나 자주 쓸까요?</label>
+        <select id="freq"><option value="30">거의 매일</option><option value="12">주 3회쯤</option><option value="4">주 1회쯤</option><option value="1">한 달에 한 번</option><option value="0.25">1년에 몇 번</option></select></div>
+      <div><label for="years">몇 년 쓸까요?</label><input id="years" type="number" min="0.5" max="30" step="0.5"></div>
+      <div><label for="salary">월 실수령액 (원)</label><input id="salary" inputmode="numeric" autocomplete="off"><div class="hint">'몇 시간 일한 값' 계산용 · 이 기기에만 저장</div></div>
+    </div>
+    <h2>스스로에게 물어보기</h2>
+    <div id="qs"></div>
+  </section>
+
+  <aside id="verdict" aria-live="polite">
+    <div class="score">
+      <div id="sc" class="num">0</div>
+      <div><p id="vw">—</p><p id="vs"></p></div>
+    </div>
+    <div class="scale" aria-hidden="true"><i></i><i></i><i></i><b id="mk"></b></div>
+    <div class="scale-l"><span>사지 마세요</span><span>기다려요</span><span>사세요</span></div>
+    <div class="facts">
+      <div><strong id="cpu" class="num">—</strong><small>1회 사용당 가격</small></div>
+      <div><strong id="hrs" class="num">—</strong><small id="hrsl">일한 값</small></div>
+    </div>
+    <div class="bars" id="bars"></div>
+    <ul id="why"></ul>
+    <div class="btns">
+      <button id="save">고민 목록에 저장</button>
+      <button id="reset" class="ghost">새로 고민하기</button>
+    </div>
+  </aside>
+</div></main>
+
+<section class="band list" aria-label="고민 목록"><div class="wrap">
+  <div class="head"><h2>고민 목록</h2><p id="note"></p></div>
+  <ul id="items"></ul>
+</div></section>
+
+<div id="toast" role="status"><span id="tmsg"></span><button id="undo">되돌리기</button></div>
+
+<script>
+{
+const Q=[
+ {id:'need',t:'왜 사고 싶나요?',k:'필요성',o:[['꼭 필요해요 (고장·대체)',20],['생활이 확실히 나아져요',14],['그냥 갖고 싶어요',6],['할인·광고를 봐서요',0]],bad:'필요보다는 욕구에 가까워요',good:'분명한 필요가 있어요'},
+ {id:'have',t:'비슷한 물건이 이미 있나요?',k:'중복 여부',o:[['없어요',15],['있지만 낡거나 불편해요',10],['있고 멀쩡해요',0]],bad:'비슷한 물건이 이미 있어요',good:'겹치는 물건이 없어요'},
+ {id:'wait',t:'한 달 뒤에도 여전히 갖고 싶을까요?',k:'지속성',o:[['확실히요',15],['아마도요',8],['잘 모르겠어요',2]],bad:'한 달 뒤 마음이 확실하지 않아요',good:'시간이 지나도 원할 물건이에요'},
+ {id:'full',t:'할인이 없어도 이 가격에 살까요?',k:'할인 의존',o:[['네',10],['고민될 것 같아요',4],['아니요',0]],bad:'할인이 결정을 밀고 있어요',good:'제값을 줘도 살 만해요'},
+ {id:'money',t:'사고 나서도 비상금과 고정비는 괜찮나요?',k:'지갑 사정',o:[['여유 있어요',15],['조금 빠듯해요',5],['할부나 빚이 필요해요',0]],bad:'지금 사면 지갑이 빠듯해요',good:'사도 재정에 무리가 없어요'},
+ {id:'room',t:'둘 자리와 쓸 시간이 있나요?',k:'공간·시간',o:[['네',10],['애매해요',4],['아니요',0]],bad:'둘 곳이나 쓸 시간이 마땅치 않아요',good:'둘 곳과 쓸 시간이 있어요'}
+];
+const KEY='salkka.v1',$=id=>document.getElementById(id);
+const won=n=>Math.round(n).toLocaleString('ko-KR');
+const digits=s=>Number(String(s).replace(/[^\d]/g,''))||0;
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=new Date();today.setHours(0,0,0,0);
+
+function sample(){
+  const d=n=>ymd(addDays(today,n));
+  return {cur:{name:'무선 청소기',price:459000,freq:'4',years:5,a:{need:1,have:2,wait:1,full:1,money:0,room:0}},salary:3000000,
+   list:[
+    {id:'s1',name:'러닝화',price:139000,score:95,v:'buy',date:d(-6),cur:{name:'러닝화',price:139000,freq:'12',years:1.5,a:{need:0,have:1,wait:0,full:0,money:0,room:0}}},
+    {id:'s2',name:'에스프레소 머신',price:890000,score:57,v:'wait',date:d(-19),cur:{name:'에스프레소 머신',price:890000,freq:'30',years:4,a:{need:2,have:0,wait:1,full:1,money:1,room:1}}},
+    {id:'s3',name:'한정판 피규어',price:220000,score:29,v:'no',date:d(-2),cur:{name:'한정판 피규어',price:220000,freq:'0.25',years:5,a:{need:3,have:0,wait:2,full:2,money:1,room:1}}}
+   ],sample:true};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.cur)S=window.claude?.hot?.data?.cur?window.claude.hot.data:sample();
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>S);
+
+$('qs').innerHTML=Q.map(q=>`<fieldset><legend>${q.t}</legend><div class="opts">${q.o.map((o,i)=>`<label class="opt"><input type="radio" name="${q.id}" id="${q.id}-${i}" value="${i}"><span>${o[0]}</span></label>`).join('')}</div></fieldset>`).join('');
+
+function fill(){
+  const c=S.cur;
+  $('name').value=c.name||'';
+  $('price').value=c.price?won(c.price):'';
+  $('freq').value=c.freq||'4';
+  $('years').value=c.years||3;
+  $('salary').value=S.salary?won(S.salary):'';
+  for(const q of Q){const i=c.a?.[q.id];document.querySelectorAll(`input[name=${q.id}]`).forEach(r=>r.checked=Number(r.value)===i)}
+}
+
+function calc(c){
+  const uses=Number(c.freq)*12*(Number(c.years)||1);
+  const cpu=c.price&&uses?c.price/uses:null;
+  const cpuPts=cpu==null?0:cpu<=1000?15:cpu<=3000?11:cpu<=10000?7:cpu<=30000?3:0;
+  const parts=Q.map(q=>{const i=c.a?.[q.id];const max=Math.max(...q.o.map(o=>o[1]));return {q,k:q.k,max,pts:i==null?null:q.o[i][1]}});
+  parts.push({k:'1회당 가격',max:15,pts:cpu==null?null:cpuPts,cpu:true});
+  const answered=parts.filter(p=>p.pts!=null);
+  let score=answered.reduce((s,p)=>s+p.pts,0);
+  const done=answered.length===parts.length;
+  let v=score>=70?'buy':score>=45?'wait':'no';
+  const debt=c.a?.money===2;
+  if(debt&&v==='buy')v='wait';
+  return {score,parts,cpu,v,done,debt};
+}
+
+const VW={buy:['사세요','오래, 자주 쓸 물건이에요. 망설이는 시간도 비용이에요.'],wait:['30일 기다려요','장바구니에만 넣어 두고 한 달 뒤 다시 보세요. 그때도 원하면 사세요.'],no:['사지 마세요','지금은 사지 않는 쪽이 나아요. 그 돈의 다른 쓰임을 떠올려 보세요.']};
+
+function render(){
+  const c=S.cur,r=calc(c);
+  $('sc').textContent=r.score;
+  $('vw').textContent=r.done?VW[r.v][0]:'답을 마저 골라 주세요';
+  $('vs').textContent=r.done?(r.debt&&r.score>=70?'점수는 높지만 빚을 내야 한다면 한 달 모아서 사는 편이 안전해요.':VW[r.v][1]):`${r.parts.filter(p=>p.pts==null).length}개 항목이 남았어요.`;
+  $('mk').style.left=Math.min(100,Math.max(0,r.score))+'%';
+  $('cpu').textContent=r.cpu==null?'—':won(r.cpu)+'원';
+  const hourly=S.salary?S.salary/209:0;
+  if(hourly&&c.price){const h=c.price/hourly;$('hrs').textContent=h<1?Math.round(h*60)+'분':h>=16?(h/8).toFixed(1)+'일':h.toFixed(1)+'시간';$('hrsl').textContent=h>=16?'일한 값 (하루 8시간)':'일한 값'}
+  else{$('hrs').textContent='—';$('hrsl').textContent='월 실수령액을 넣으면 계산돼요'}
+  $('bars').innerHTML=r.parts.map(p=>{const w=p.pts==null?0:p.pts/p.max*100;return `<div class="bar${p.pts!=null&&w<50?' weak':''}"><span>${p.k}</span><u><i style="width:${w}%"></i></u><em>${p.pts==null?'–':p.pts}/${p.max}</em></div>`}).join('');
+  const why=[];
+  for(const p of r.parts){if(p.pts==null)continue;const ratio=p.pts/p.max;
+    if(p.cpu){if(ratio<.5)why.push(['bad',`한 번 쓸 때마다 ${won(r.cpu)}원꼴이에요`]);else if(ratio===1)why.push(['ok',`한 번에 ${won(r.cpu)}원꼴, 본전 뽑기 쉬워요`]);continue}
+    if(ratio<.5)why.push(['bad',p.q.bad]);else if(ratio===1)why.push(['ok',p.q.good]);}
+  why.sort((a,b)=>a[0]===b[0]?0:a[0]==='bad'?-1:1);
+  $('why').innerHTML=why.slice(0,4).map(([k,t])=>`<li class="${k==='ok'?'ok':''}">${esc(t)}</li>`).join('');
+  $('save').textContent=r.v==='wait'&&r.done?'30일 대기 목록에 넣기':'고민 목록에 저장';
+  $('save').disabled=!r.done;$('save').style.opacity=r.done?1:.4;
+  return r;
+}
+
+function renderList(){
+  $('note').textContent=S.sample?'예시 항목이 들어 있어요. 지우거나 직접 저장해 보세요.':`${S.list.length}개 · 이 기기에만 저장돼요`;
+  if(!S.list.length){$('items').innerHTML='<li class="empty" style="border:0;background:none;padding:0">아직 저장한 고민이 없어요.</li>';return}
+  $('items').innerHTML=S.list.map(it=>{
+    let due='';
+    if(it.v==='wait'){const left=Math.round((addDays(pd(it.date),30)-today)/864e5);due=left>0?`<p class="d">다시 보기까지 D-${left}</p>`:`<p class="d">다시 볼 날이에요</p>`}
+    return `<li class="${it.v==='wait'?'wait':''}"><span class="n num">${it.score}</span><h3>${esc(it.name||'이름 없음')}</h3><p>${won(it.price)}원 · ${VW[it.v][0]} · ${esc(it.date.slice(5).replace('-','/'))}</p>${due}<div class="a"><button class="ghost" data-load="${esc(it.id)}">불러오기</button><button class="ghost" data-del="${esc(it.id)}">삭제</button></div></li>`}).join('');
+}
+
+function update(){S.cur={...S.cur};render();store()}
+$('name').addEventListener('input',e=>{S.cur.name=e.target.value;update()});
+for(const id of ['price','salary'])$(id).addEventListener('input',e=>{const n=digits(e.target.value);e.target.value=n?won(n):'';if(id==='price')S.cur.price=n;else S.salary=n;update()});
+$('freq').addEventListener('change',e=>{S.cur.freq=e.target.value;update()});
+$('years').addEventListener('input',e=>{S.cur.years=Number(e.target.value)||0;update()});
+$('qs').addEventListener('change',e=>{if(e.target.type==='radio'){S.cur.a={...S.cur.a,[e.target.name]:Number(e.target.value)};update()}});
+
+let undoFn=null,tt;
+function toast(msg,fn){$('tmsg').textContent=msg;undoFn=fn;$('undo').style.display=fn?'':'none';$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),5000)}
+$('undo').addEventListener('click',()=>{if(undoFn)undoFn();$('toast').classList.remove('on')});
+
+$('save').addEventListener('click',()=>{
+  const r=calc(S.cur);if(!r.done)return;
+  if(S.sample){S.list=S.list.filter(x=>!x.id.startsWith('s'));S.sample=false}
+  const it={id:'i'+Date.now(),name:S.cur.name,price:S.cur.price||0,score:r.score,v:r.v,date:ymd(today),cur:JSON.parse(JSON.stringify(S.cur))};
+  S.list=[it,...S.list];store();renderList();
+  toast(r.v==='wait'?`'${S.cur.name||'이 물건'}'을 30일 뒤에 다시 볼게요`:'고민 목록에 저장했어요',()=>{S.list=S.list.filter(x=>x.id!==it.id);store();renderList()});
+});
+$('reset').addEventListener('click',()=>{
+  const prev=S.cur;S.cur={name:'',price:0,freq:'4',years:3,a:{}};fill();render();store();$('name').focus();
+  toast('입력을 비웠어요',()=>{S.cur=prev;fill();render();store()});
+});
+$('items').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.load){const it=S.list.find(x=>x.id===b.dataset.load);if(it){S.cur=JSON.parse(JSON.stringify(it.cur));fill();render();store();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
+  if(b.dataset.del){const i=S.list.findIndex(x=>x.id===b.dataset.del);if(i<0)return;const[it]=S.list.splice(i,1);if(!S.list.length)S.sample=false;store();renderList();
+    toast(`'${it.name}' 삭제됨`,()=>{S.list.splice(i,0,it);store();renderList()})}
+});
+
+fill();render();renderList();
+}
+</script>
+</body>
+</html>
